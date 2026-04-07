@@ -100,8 +100,8 @@
             </div>
             <div id="message"></div>
             <div style="display: flex; gap: 10px; justify-content: center;">
-                <button onclick="resetLevel()">重置本关</button>
-                <button onclick="nextLevel()">下一关</button>
+                <button id="btn-reset-level">重置本关</button>
+                <button id="btn-next-level">下一关</button>
             </div>
         </div>
         <a href="index.html" class="back-link">← 返回主页</a>
@@ -371,6 +371,9 @@
         });
 
         loadLevel(0);
+
+        document.getElementById('btn-reset-level').addEventListener('click', resetLevel);
+        document.getElementById('btn-next-level').addEventListener('click', nextLevel);
     </script>
 </body>
 </html>

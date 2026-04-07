@@ -113,7 +113,7 @@
                     <div id="header">
                         <div class="info-box">
                             <div class="info-label">难度</div>
-                            <select id="difficulty" onchange="newGame()">
+                            <select id="difficulty">
                                 <option value="easy">简单</option>
                                 <option value="medium" selected>中等</option>
                                 <option value="hard">困难</option>
@@ -123,8 +123,8 @@
                             <div class="info-label">用时</div>
                             <div class="info-value" id="timer">00:00</div>
                         </div>
-                        <button onclick="newGame()">新游戏</button>
-                        <button onclick="checkSolution()">检查</button>
+                        <button id="btn-new-game">新游戏</button>
+                        <button id="btn-check-solution">检查</button>
                     </div>
 
                     <div id="board"></div>
@@ -133,28 +133,28 @@
                 <div class="game-side-controls">
                     <div id="numpad-container">
                         <div class="numpad-row">
-                            <button class="num-btn" onclick="inputNumber(1)">1</button>
-                            <button class="num-btn" onclick="inputNumber(2)">2</button>
-                            <button class="num-btn" onclick="inputNumber(3)">3</button>
+                            <button class="num-btn" data-num="1">1</button>
+                            <button class="num-btn" data-num="2">2</button>
+                            <button class="num-btn" data-num="3">3</button>
                         </div>
                         <div class="numpad-row">
-                            <button class="num-btn" onclick="inputNumber(4)">4</button>
-                            <button class="num-btn" onclick="inputNumber(5)">5</button>
-                            <button class="num-btn" onclick="inputNumber(6)">6</button>
+                            <button class="num-btn" data-num="4">4</button>
+                            <button class="num-btn" data-num="5">5</button>
+                            <button class="num-btn" data-num="6">6</button>
                         </div>
                         <div class="numpad-row">
-                            <button class="num-btn" onclick="inputNumber(7)">7</button>
-                            <button class="num-btn" onclick="inputNumber(8)">8</button>
-                            <button class="num-btn" onclick="inputNumber(9)">9</button>
+                            <button class="num-btn" data-num="7">7</button>
+                            <button class="num-btn" data-num="8">8</button>
+                            <button class="num-btn" data-num="9">9</button>
                         </div>
                         <div class="numpad-row">
-                            <button class="num-btn clear" onclick="inputNumber(0)">清除</button>
+                            <button class="num-btn clear" data-num="0">清除</button>
                         </div>
                     </div>
 
                     <div id="controls">
-                        <button onclick="solveHint()">提示</button>
-                        <button onclick="resetPuzzle()">重置</button>
+                        <button id="btn-solve-hint">提示</button>
+                        <button id="btn-reset-puzzle">重置</button>
                     </div>
                 </div>
             </div>
@@ -163,7 +163,7 @@
     <div id="message">
         <h2>恭喜!</h2>
         <p id="msg-text">你完成了数独!</p>
-        <button onclick="document.getElementById('message').classList.remove('show'); newGame();">再来一局</button>
+        <button id="btn-play-again">再来一局</button>
     </div>
 
     <script>
@@ -505,6 +505,23 @@
             } else if (e.key === 'ArrowRight' && selectedCell.col < 8) {
                 selectCell(selectedCell.row, selectedCell.col + 1);
             }
+        });
+
+        document.getElementById('difficulty').addEventListener('change', newGame);
+        document.getElementById('btn-new-game').addEventListener('click', newGame);
+        document.getElementById('btn-check-solution').addEventListener('click', checkSolution);
+        document.getElementById('btn-solve-hint').addEventListener('click', solveHint);
+        document.getElementById('btn-reset-puzzle').addEventListener('click', resetPuzzle);
+        document.getElementById('btn-play-again').addEventListener('click', () => {
+            document.getElementById('message').classList.remove('show');
+            newGame();
+        });
+
+        document.querySelectorAll('.num-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const num = parseInt(btn.dataset.num);
+                inputNumber(num);
+            });
         });
 
         newGame();

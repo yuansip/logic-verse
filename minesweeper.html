@@ -94,32 +94,32 @@
             <div id="header">
                 <div class="info-box">
                     <div class="info-label">难度</div>
-                    <select id="difficulty" onchange="changeDifficulty()">
-                        <option value="easy">简单 (9×9)</option>
-                        <option value="medium" selected>中等 (16×16)</option>
-                        <option value="hard">困难 (16×30)</option>
-                    </select>
-                </div>
-                <div class="info-box">
-                    <div class="info-label">剩余雷数</div>
-                    <div class="info-value" id="mine-count">40</div>
-                </div>
-                <div class="info-box">
-                    <div class="info-label">时间</div>
-                    <div class="info-value" id="timer">000</div>
-                </div>
-                <button onclick="resetGame()">重新开始</button>
-            </div>
+                                <select id="difficulty">
+                                    <option value="easy">简单 (9×9)</option>
+                                    <option value="medium" selected>中等 (16×16)</option>
+                                    <option value="hard">困难 (16×30)</option>
+                                </select>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">剩余雷数</div>
+                                <div class="info-value" id="mine-count">40</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">时间</div>
+                                <div class="info-value" id="timer">000</div>
+                            </div>
+                            <button id="btn-reset-game">重新开始</button>
+                        </div>
 
-            <div id="minefield"></div>
-        </div>
-    </div>
+                        <div id="minefield"></div>
+                    </div>
+                </div>
 
-    <div id="message">
-        <h2 id="msg-title">游戏结束</h2>
-        <p id="msg-time">用时: 0秒</p>
-        <button onclick="resetGame(); document.getElementById('message').classList.remove('show', 'win', 'lose');">再来一局</button>
-    </div>
+                <div id="message">
+                    <h2 id="msg-title">游戏结束</h2>
+                    <p id="msg-time">用时: 0秒</p>
+                    <button id="btn-play-again">再来一局</button>
+                </div>
 
     <script>
         const difficulties = {
@@ -381,6 +381,13 @@
         }
 
         initGame();
+
+        document.getElementById('difficulty').addEventListener('change', changeDifficulty);
+        document.getElementById('btn-reset-game').addEventListener('click', resetGame);
+        document.getElementById('btn-play-again').addEventListener('click', () => {
+            resetGame();
+            document.getElementById('message').classList.remove('show', 'win', 'lose');
+        });
     </script>
 </body>
 </html>

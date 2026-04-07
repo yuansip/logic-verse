@@ -59,12 +59,12 @@
                 <h3>设置</h3>
                 <div class="control-group">
                     <label style="font-size:12px; color:var(--text-secondary)">对战模式</label>
-                    <select id="gameMode">
-                        <option value="pvp">人人对战 (PvP)</option>
-                        <option value="pve">人机对战 (PvE)</option>
-                    </select>
-                    <button onclick="resetGame()">重新开始</button>
-                </div>
+                     <select id="gameMode">
+                         <option value="pvp">人人对战 (PvP)</option>
+                         <option value="pve">人机对战 (PvE)</option>
+                     </select>
+                     <button id="btn-reset-game">重新开始</button>
+                 </div>
             </div>
             <div class="panel-section" style="font-size:12px; color:var(--text-secondary); line-height:1.6">
                 <h3>规则</h3>
@@ -244,6 +244,8 @@
 
         initBoard();
         drawBoard();
+
+        document.getElementById('btn-reset-game').addEventListener('click', resetGame);
     </script>
 </body>
 </html>

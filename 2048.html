@@ -109,12 +109,12 @@
                 <div id="message">
                     <h2 id="msg-title">游戏结束</h2>
                     <p id="msg-score">得分: 0</p>
-                    <button onclick="resetGame()">再来一局</button>
+                    <button id="btn-play-again">再来一局</button>
                 </div>
             </div>
 
             <div id="controls">
-                <button onclick="resetGame()">重新开始</button>
+                <button id="btn-reset-game">重新开始</button>
             </div>
         </div>
     </div>
@@ -445,6 +445,9 @@
         }
 
         initGame();
+
+        document.getElementById('btn-play-again').addEventListener('click', resetGame);
+        document.getElementById('btn-reset-game').addEventListener('click', resetGame);
     </script>
 </body>
 </html>
