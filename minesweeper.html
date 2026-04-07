@@ -132,7 +132,7 @@
         let board = [];
         let revealed = [];
         let flagged = [];
-        let mines = [];
+        let cellElements = [];
         let gameOver = false;
         let firstClick = true;
         let timerInterval = null;
@@ -147,6 +147,7 @@
             revealed = Array(rows).fill(null).map(() => Array(cols).fill(false));
             flagged = Array(rows).fill(null).map(() => Array(cols).fill(false));
             mines = [];
+            cellElements = [];
             gameOver = false;
             firstClick = true;
             remainingMines = mineCount;
@@ -190,15 +191,36 @@
         function renderBoard() {
             const config = difficulties[currentDifficulty];
             const minefield = document.getElementById('minefield');
-            minefield.innerHTML = '';
-            minefield.style.gridTemplateColumns = `repeat(${config.cols}, 30px)`;
+            
+            if (cellElements.length === 0) {
+                minefield.innerHTML = '';
+                minefield.style.gridTemplateColumns = `repeat(${config.cols}, 30px)`;
+                cellElements = Array(config.rows).fill(null).map(() => []);
+
+                for (let r = 0; r < config.rows; r++) {
+                    for (let c = 0; c < config.cols; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = r;
+                        cell.dataset.col = c;
+
+                        cell.addEventListener('click', () => handleLeftClick(r, c));
+                        cell.addEventListener('contextmenu', (e) => {
+                            e.preventDefault();
+                            handleRightClick(r, c);
+                        });
+
+                        minefield.appendChild(cell);
+                        cellElements[r][c] = cell;
+                    }
+                }
+            }
 
             for (let r = 0; r < config.rows; r++) {
                 for (let c = 0; c < config.cols; c++) {
-                    const cell = document.createElement('div');
+                    const cell = cellElements[r][c];
                     cell.className = 'cell';
-                    cell.dataset.row = r;
-                    cell.dataset.col = c;
+                    cell.textContent = '';
 
                     if (revealed[r][c]) {
                         cell.classList.add('revealed');
@@ -212,14 +234,6 @@
                     } else if (flagged[r][c]) {
                         cell.classList.add('flagged');
                     }
-
-                    cell.addEventListener('click', () => handleLeftClick(r, c));
-                    cell.addEventListener('contextmenu', (e) => {
-                        e.preventDefault();
-                        handleRightClick(r, c);
-                    });
-
-                    minefield.appendChild(cell);
                 }
             }
         }
@@ -245,14 +259,15 @@
 
             revealed[r][c] = true;
 
-            if (board[r][c] === -1) {
-                gameOver = true;
-                clearInterval(timerInterval);
-                document.querySelector(`[data-row="${r}"][data-col="${c}"]`).classList.add('exploded');
-                revealAllMines();
-                setTimeout(() => showMessage(false), 500);
-                return;
-            }
+        if (board[r][c] === -1) {
+            gameOver = true;
+            clearInterval(timerInterval);
+            cellElements[r][c].classList.add('exploded');
+            revealAllMines();
+            setTimeout(() => showMessage(false), 500);
+            return;
+        }
+
 
             if (board[r][c] === 0) {
                 for (let dr = -1; dr <= 1; dr++) {
