@@ -19,6 +19,12 @@
             width: 220px;
             gap: 20px;
         }
+        .top-nav {
+            margin-bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+        }
         #status {
             font-size: 18px;
             text-align: center;
@@ -45,7 +51,9 @@
 <body>
     <h1>五子棋</h1>
     <div id="game-container">
-        <a href="index.html" class="back-link">← 返回主页</a>
+        <div class="top-nav">
+            <a href="index.html" class="back-link">← 返回主页</a>
+        </div>
         <div id="board-wrapper">
             <canvas id="gomokuCanvas"></canvas>
         </div>
@@ -63,6 +71,14 @@
                          <option value="pvp">人人对战 (PvP)</option>
                          <option value="pve">人机对战 (PvE)</option>
                      </select>
+                     <div id="ai-difficulty-group" style="display:none; margin-top: 10px;">
+                         <label style="font-size:12px; color:var(--text-secondary)">AI 难度</label>
+                         <select id="difficulty">
+                             <option value="easy">简单</option>
+                             <option value="medium" selected>中等</option>
+                             <option value="hard">困难</option>
+                         </select>
+                     </div>
                      <button id="btn-reset-game">重新开始</button>
                  </div>
             </div>
@@ -76,8 +92,16 @@
     <script>
         const canvas = document.getElementById('gomokuCanvas');
         const ctx = canvas.getContext('2d');
-        const statusEl = document.getElementById('status');
         const modeSelect = document.getElementById('gameMode');
+        const diffSelect = document.getElementById('difficulty');
+        const diffGroup = document.getElementById('ai-difficulty-group');
+        const statusEl = document.getElementById('status');
+
+        modeSelect.addEventListener('change', () => {
+            diffGroup.style.display = modeSelect.value === 'pve' ? 'block' : 'none';
+        });
+        // Initialize visibility
+        diffGroup.style.display = modeSelect.value === 'pve' ? 'block' : 'none';
 
         const BOARD_SIZE = 15;
         const CELL_SIZE = 35;
@@ -159,9 +183,40 @@
         }
 
         function aiMove() {
-            let bestScore = -1;
+            const difficulty = diffSelect.value;
             let bestMove = {r: 7, c: 7};
 
+            if (difficulty === 'easy') {
+                // 简单模式：部分随机，部分基于简单评分
+                if (Math.random() < 0.3) {
+                    bestMove = getRandomMove();
+                } else {
+                    bestMove = getGreedyMove();
+                }
+            } else if (difficulty === 'medium') {
+                // 中等模式：Minimax 深度 2
+                bestMove = minimaxRoot(2, 2);
+            } else {
+                // 困难模式：Minimax 深度 4 + 更好的剪枝
+                bestMove = minimaxRoot(4, 2);
+            }
+            
+            handleMove(bestMove.r, bestMove.c);
+        }
+
+        function getRandomMove() {
+            const emptyCells = [];
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (board[r][c] === 0) emptyCells.push({r, c});
+                }
+            }
+            return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        }
+
+        function getGreedyMove() {
+            let bestScore = -1;
+            let bestMove = {r: 7, c: 7};
             for (let r = 0; r < BOARD_SIZE; r++) {
                 for (let c = 0; c < BOARD_SIZE; c++) {
                     if (board[r][c] === 0) {
@@ -173,31 +228,156 @@
                     }
                 }
             }
-            handleMove(bestMove.r, bestMove.c);
+            return bestMove;
         }
+
+        const SCORES = {
+            five: 100000,
+            liveFour: 10000,
+            deadFour: 1000,
+            liveThree: 1000,
+            deadThree: 100,
+            liveTwo: 10,
+            deadTwo: 1
+        };
 
         function evaluateMove(r, c) {
-            let score = 0;
-            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
-            for (let [dr, dc] of directions) {
-                score += getSegmentScore(r, c, dr, dc, 2);
-                score += getSegmentScore(r, c, dr, dc, 1) * 0.8;
-            }
-            return score;
+            // 综合 AI(2) 和 玩家(1) 的评分
+            // 优先级：AI 连五 > 玩家连五 > AI 活四 > 玩家活四 ...
+            return getPointValue(r, c, 2) + getPointValue(r, c, 1) * 0.8;
         }
 
-        function getSegmentScore(r, c, dr, dc, player) {
-            let count = 0;
+        function getPointValue(r, c, player) {
+            let totalScore = 0;
+            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            for (let [dr, dc] of directions) {
+                totalScore += evaluateDirection(r, c, dr, dc, player);
+            }
+            return totalScore;
+        }
+
+        function evaluateDirection(r, c, dr, dc, player) {
+            let count = 1;
+            let openEnds = 0;
+            
+            // 正向
             let nr = r + dr, nc = c + dc;
             while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
                 count++; nr += dr; nc += dc;
             }
+            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
+
+            // 反向
             nr = r - dr; nc = c - dc;
             while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
                 count++; nr -= dr; nc -= dc;
             }
-            return Math.pow(10, count);
+            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
+
+            if (count >= 5) return SCORES.five;
+            if (count === 4) return openEnds === 2 ? SCORES.liveFour : (openEnds === 1 ? SCORES.deadFour : 0);
+            if (count === 3) return openEnds === 2 ? SCORES.liveThree : (openEnds === 1 ? SCORES.deadThree : 0);
+            if (count === 2) return openEnds === 2 ? SCORES.liveTwo : (openEnds === 1 ? SCORES.deadTwo : 0);
+            return 0;
         }
+
+        function minimaxRoot(depth, player) {
+            let bestScore = -Infinity;
+            let bestMove = {r: 7, c: 7};
+            
+            // 仅检查已有棋子周围的空位以提高性能
+            const candidates = getCandidateMoves();
+            
+            for (let move of candidates) {
+                board[move.r][move.c] = player;
+                let score = minimax(depth - 1, -Infinity, Infinity, 3 - player);
+                board[move.r][move.c] = 0;
+                
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = move;
+                }
+            }
+            return bestMove;
+        }
+
+        function minimax(depth, alpha, beta, player) {
+            if (depth === 0) {
+                // 简单评估：对局势进行快速总结
+                return evaluateBoard(player);
+            }
+
+            const candidates = getCandidateMoves();
+            if (candidates.length === 0) return 0;
+
+            if (player === 2) { // AI
+                let maxEval = -Infinity;
+                for (let move of candidates) {
+                    board[move.r][move.c] = 2;
+                    let evalScore = minimax(depth - 1, alpha, beta, 1);
+                    board[move.r][move.c] = 0;
+                    maxEval = Math.max(maxEval, evalScore);
+                    alpha = Math.max(alpha, evalScore);
+                    if (beta <= alpha) break;
+                }
+                return maxEval;
+            } else { // Player
+                let minEval = Infinity;
+                for (let move of candidates) {
+                    board[move.r][move.c] = 1;
+                    let evalScore = minimax(depth - 1, alpha, beta, 2);
+                    board[move.r][move.c] = 0;
+                    minEval = Math.min(minEval, evalScore);
+                    beta = Math.min(beta, evalScore);
+                    if (beta <= alpha) break;
+                }
+                return minEval;
+            }
+        }
+
+        function evaluateBoard(player) {
+            let score = 0;
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (board[r][c] === player) {
+                        score += getPointValue(r, c, player);
+                    } else if (board[r][c] === 3 - player) {
+                        score -= getPointValue(r, c, 3 - player);
+                    }
+                }
+            }
+            return score;
+        }
+
+        function getCandidateMoves() {
+            const candidates = [];
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (board[r][c] === 0) {
+                        // 仅考虑周围有棋子的空位
+                        if (hasNeighbor(r, c)) {
+                            candidates.push({r, c});
+                        }
+                    }
+                }
+            }
+            // 如果棋盘全空，直接返回中心点
+            if (candidates.length === 0 && board[7][7] === 0) return [{r: 7, c: 7}];
+            return candidates;
+        }
+
+        function hasNeighbor(r, c) {
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    let nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] !== 0) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
 
         function handleMove(r, c) {
             if (!gameActive || board[r][c] !== 0) return;
