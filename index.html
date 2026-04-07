@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏中心 - Mini Games</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #fff;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 40px;
+            color: #e94560;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1000px;
+            padding: 20px;
+        }
+        .game-card {
+            background: #0f0f23;
+            border: 1px solid #2d2d44;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: #e94560;
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.2);
+            background: #16162e;
+        }
+        .game-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            background: #1a1a2e;
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+        .game-card:hover .game-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: #e94560;
+        }
+        .game-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #eee;
+        }
+        .game-card p {
+            font-size: 0.9rem;
+            color: #aaa;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .play-btn {
+            padding: 10px 25px;
+            background: #e94560;
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .game-card:hover .play-btn {
+            background: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <h1>GAME CENTER</h1>
+    <div class="game-grid">
+        <a href="sudoku.html" class="game-card">
+            <div class="game-icon">🔢</div>
+            <h2>数独</h2>
+            <p>经典逻辑：填写1-9数字满足行列宫规则</p>
+            <div class="play-btn">立即开始</div>
+        </a>
+
+        <a href="minesweeper.html" class="game-card">
+            <div class="game-icon">💣</div>
+            <h2>扫雷</h2>
+            <p>经典逻辑：揭开格子避开地雷</p>
+            <div class="play-btn">立即开始</div>
+        </a>
+
+        <a href="2048.html" class="game-card">
+            <div class="game-icon">🔢</div>
+            <h2>2048</h2>
+            <p>经典数字：滑动合并相同数字</p>
+            <div class="play-btn">立即开始</div>
+        </a>
+
+        <a href="sokoban.html" class="game-card">
+            <div class="game-icon">📦</div>
+            <h2>推箱子</h2>
+            <p>策略解谜：将所有箱子推到目标点上</p>
+            <div class="play-btn">立即开始</div>
+        </a>
+
+        <a href="gomoku.html" class="game-card">
+            <div class="game-icon">⚫</div>
+            <h2>五子棋</h2>
+            <p>经典博弈：率先连成五子即可获胜</p>
+            <div class="play-btn">立即开始</div>
+        </a>
+
+        <a href="snake.html" class="game-card">
+            <div class="game-icon">🐍</div>
+            <h2>贪吃蛇</h2>
+            <p>经典吃货：吃掉食物并尽可能生长</p>
+            <div class="play-btn">立即开始</div>
+        </a>
+    </div>
+</body>
+</html>
