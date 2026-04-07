@@ -24,6 +24,7 @@ class SnakeGame {
         this.gameInterval = null;
         this.isPaused = false;
         this.isGameOver = false;
+        this.foodEaten = false;
         
         this.initEventListeners();
         this.render();

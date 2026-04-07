@@ -1,0 +1,317 @@
+/* ===== Design Tokens ===== */
+:root {
+    --bg-dark: #0f0f23;
+    --bg-medium: #1a1a2e;
+    --bg-light: #2d2d44;
+    --accent: #e94560;
+    --accent-hover: #ff6b6b;
+    --success: #4ecca3;
+    --gold: #ffd93d;
+    --text-primary: #fff;
+    --text-secondary: #aaa;
+    --text-muted: #ccc;
+    --gradient-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --border-radius-sm: 8px;
+    --border-radius-md: 10px;
+    --border-radius-lg: 20px;
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --shadow-text: 0 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Reset & Base ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--gradient-bg);
+    font-family: var(--font-main);
+    color: var(--text-primary);
+}
+
+/* ===== Typography ===== */
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+    text-shadow: var(--shadow-text);
+    letter-spacing: 2px;
+}
+
+h2 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+
+h3 {
+    color: var(--accent);
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+/* ===== Buttons ===== */
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    background: var(--accent);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    background: #4a4a6a;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ===== Select ===== */
+select {
+    padding: 10px 20px;
+    border: 1px solid var(--bg-light);
+    border-radius: var(--border-radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--bg-medium);
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+/* ===== Game Container ===== */
+#game-container {
+    background: var(--bg-dark);
+    padding: 30px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-card);
+    position: relative;
+    display: flex;
+    gap: 30px;
+}
+
+#left-panel {
+    width: 200px;
+    text-align: left;
+}
+
+#right-area {
+    flex: 1;
+}
+
+#header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* ===== Back Link ===== */
+.back-link {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    z-index: 10;
+}
+
+.back-link:hover {
+    color: var(--text-primary);
+}
+
+/* ===== Instructions Panel ===== */
+.instructions {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+    background: var(--bg-medium);
+    padding: 20px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--bg-light);
+}
+
+.instructions h3 {
+    color: var(--accent);
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.instructions ul {
+    list-style: none;
+    padding: 0;
+}
+
+.instructions li {
+    margin: 10px 0;
+    padding-left: 20px;
+    position: relative;
+}
+
+.instructions li::before {
+    content: "•";
+    color: var(--success);
+    position: absolute;
+    left: 0;
+}
+
+/* ===== Info Box ===== */
+.info-box {
+    background: var(--bg-medium);
+    padding: 10px 20px;
+    border-radius: var(--border-radius-sm);
+    text-align: center;
+    border: 1px solid var(--bg-light);
+    min-width: 100px;
+}
+
+.info-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.info-value {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--gold);
+    margin-top: 5px;
+    font-family: 'Courier New', monospace;
+}
+
+/* ===== Panel Section ===== */
+.panel-section {
+    background: var(--bg-medium);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid var(--bg-light);
+}
+
+/* ===== Message Overlay ===== */
+.message-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 15, 35, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.message-overlay.show {
+    display: flex;
+}
+
+.message-overlay h2 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.message-overlay p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+/* ===== Animations ===== */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* ===== Index Page (Game Hub) ===== */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    max-width: 1000px;
+    padding: 20px;
+}
+
+.game-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--bg-light);
+    border-radius: var(--border-radius-lg);
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.game-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--accent);
+    box-shadow: 0 15px 40px rgba(233, 69, 96, 0.2);
+    background: #16162e;
+}
+
+.game-icon {
+    font-size: 50px;
+    margin-bottom: 20px;
+    background: var(--bg-medium);
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.game-card:hover .game-icon {
+    transform: scale(1.1) rotate(5deg);
+    background: var(--accent);
+}
+
+.game-card h2 {
+    margin-bottom: 15px;
+}
+
+.game-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.play-btn {
+    padding: 10px 25px;
+    background: var(--accent);
+    color: white;
+    border-radius: var(--border-radius-sm);
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.game-card:hover .play-btn {
+    background: var(--accent-hover);
+}

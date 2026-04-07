@@ -4,98 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2048 - 数字合成</title>
+    <link rel="stylesheet" href="styles.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #fff;
-        }
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            color: #e94560;
-            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            letter-spacing: 2px;
-        }
-        #game-container {
-            background: #0f0f23;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            position: relative;
-            touch-action: none;
-            display: flex;
-            gap: 30px;
-        }
-        #left-panel {
-            width: 200px;
-            text-align: left;
-        }
-        #right-area {
-            flex: 1;
-        }
-        #header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            gap: 20px;
-        }
-        .score-container {
-            background: #1a1a2e;
-            padding: 15px 25px;
-            border-radius: 10px;
-            text-align: center;
-            border: 1px solid #2d2d44;
-            min-width: 120px;
-        }
-        .score-label {
-            font-size: 12px;
-            color: #aaa;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .score-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #ffd93d;
-            margin-top: 5px;
-        }
+        h1 { margin-bottom: 0; }
+        #game-container { touch-action: none; }
         #grid-container {
             position: relative;
-            background: #1a1a2e;
+            background: var(--bg-medium);
             padding: 15px;
             border-radius: 15px;
             width: 445px;
             height: 445px;
         }
-        #grid {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
+        #grid { position: relative; width: 100%; height: 100%; }
         .bg-cell {
             position: absolute;
-            width: 100px;
-            height: 100px;
-            background: #2d2d44;
-            border-radius: 10px;
+            width: 100px; height: 100px;
+            background: var(--bg-light);
+            border-radius: var(--border-radius-md);
         }
         .tile {
             position: absolute;
-            width: 100px;
-            height: 100px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            font-weight: bold;
+            width: 100px; height: 100px;
+            border-radius: var(--border-radius-md);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: bold;
             transition: left 0.15s ease-in-out, top 0.15s ease-in-out;
             z-index: 10;
         }
@@ -110,117 +43,32 @@
         .tile-512 { background: #edc850; color: #f9f6f2; font-size: 28px; }
         .tile-1024 { background: #edc53f; color: #f9f6f2; font-size: 24px; }
         .tile-2048 { background: #edc22e; color: #f9f6f2; font-size: 24px; }
-        .tile-super { background: #e94560; color: #fff; font-size: 20px; }
-        
-        .tile-new {
-            animation: pop 0.2s ease-out;
-        }
-        
-        .tile-merged {
-            animation: merge 0.2s ease-out;
-            z-index: 20;
-        }
-        
+        .tile-super { background: var(--accent); color: #fff; font-size: 20px; }
+        .tile-new { animation: pop 0.2s ease-out; }
+        .tile-merged { animation: merge 0.2s ease-out; z-index: 20; }
         @keyframes pop {
             0% { transform: scale(0); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
-        
         @keyframes merge {
             0% { transform: scale(1); }
             50% { transform: scale(1.2); }
             100% { transform: scale(1); }
         }
-        
-        #controls {
-            margin-top: 20px;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
-        button {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            background: #e94560;
-            color: #fff;
-            transition: all 0.3s ease;
-        }
-        button:hover {
-            background: #ff6b6b;
-            transform: translateY(-2px);
-        }
-        
+        #controls { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
         #message {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(15, 15, 35, 0.9);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            border-radius: 15px;
-            z-index: 100;
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 15, 35, 0.9); display: none;
+            align-items: center; justify-content: center; flex-direction: column;
+            border-radius: 15px; z-index: 100;
         }
         #message.show { display: flex; }
-        #message h2 {
-            font-size: 36px;
-            color: #e94560;
-            margin-bottom: 20px;
-        }
-        #message p {
-            font-size: 18px;
-            color: #aaa;
-            margin-bottom: 20px;
-        }
-        
-        .instructions {
-            margin-top: 15px;
-            color: #aaa;
-            font-size: 13px;
-            line-height: 1.8;
-            background: #1a1a2e;
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid #2d2d44;
-        }
-        .instructions h3 {
-            color: #e94560;
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-        .instructions ul {
-            list-style: none;
-            padding: 0;
-        }
-        .instructions li {
-            margin: 10px 0;
-            padding-left: 20px;
-            position: relative;
-        }
-        .instructions li:before {
-            content: "•";
-            color: #4ecca3;
-            position: absolute;
-            left: 0;
-        }
-
+        #message h2 { font-size: 36px; color: var(--accent); margin-bottom: 20px; }
+        #message p { font-size: 18px; color: var(--text-secondary); margin-bottom: 20px; }
         .score-add {
-            position: absolute;
-            font-weight: bold;
-            color: #ffd93d;
-            font-size: 20px;
-            animation: scoreUp 0.8s ease-out forwards;
-            pointer-events: none;
-            z-index: 50;
+            position: absolute; font-weight: bold; color: var(--gold); font-size: 20px;
+            animation: scoreUp 0.8s ease-out forwards; pointer-events: none; z-index: 50;
         }
-
         @keyframes scoreUp {
             0% { opacity: 1; transform: translateY(0); }
             100% { opacity: 0; transform: translateY(-30px); }
@@ -229,8 +77,8 @@
 </head>
 <body>
     <div id="game-container">
-        <a href="index.html" style="position: absolute; top: 20px; left: 20px; color: #aaa; text-decoration: none; font-size: 14px;">← 返回主页</a>
-        
+        <a href="index.html" class="back-link">← 返回主页</a>
+
         <div id="left-panel">
             <h1 style="margin-top: 20px;">2048</h1>
             <div class="instructions">
@@ -243,19 +91,19 @@
                 </ul>
             </div>
         </div>
-        
+
         <div id="right-area">
             <div id="header">
-                <div class="score-container">
-                    <div class="score-label">分数</div>
-                    <div class="score-value" id="score">0</div>
+                <div class="info-box">
+                    <div class="info-label">分数</div>
+                    <div class="info-value" id="score">0</div>
                 </div>
-                <div class="score-container">
-                    <div class="score-label">最高分</div>
-                    <div class="score-value" id="best">0</div>
+                <div class="info-box">
+                    <div class="info-label">最高分</div>
+                    <div class="info-value" id="best">0</div>
                 </div>
             </div>
-            
+
             <div id="grid-container">
                 <div id="grid"></div>
                 <div id="message">
@@ -264,7 +112,7 @@
                     <button onclick="resetGame()">再来一局</button>
                 </div>
             </div>
-            
+
             <div id="controls">
                 <button onclick="resetGame()">重新开始</button>
             </div>
@@ -275,7 +123,7 @@
         const CELL_SIZE = 100;
         const CELL_GAP = 15;
         const GRID_SIZE = 4;
-        
+
         let tileId = 0;
         let grid = [];
         let tileElements = {};
@@ -300,10 +148,10 @@
             score = 0;
             gameOver = false;
             won = false;
-            
+
             document.getElementById('score').textContent = score;
             document.getElementById('message').classList.remove('show');
-            
+
             renderBackground();
             addNewTile();
             addNewTile();
@@ -312,7 +160,7 @@
         function renderBackground() {
             const gridEl = document.getElementById('grid');
             gridEl.innerHTML = '';
-            
+
             for (let r = 0; r < GRID_SIZE; r++) {
                 for (let c = 0; c < GRID_SIZE; c++) {
                     const cell = document.createElement('div');
@@ -337,13 +185,13 @@
             if (isNew) tile.classList.add('tile-new');
             tile.textContent = value;
             tile.id = `tile-${id}`;
-            
+
             const pos = getCellPosition(row, col);
             tile.style.left = pos.x + 'px';
             tile.style.top = pos.y + 'px';
-            
+
             document.getElementById('grid').appendChild(tile);
-            
+
             return id;
         }
 
@@ -355,11 +203,11 @@
                 }
             }
             if (empty.length === 0) return;
-            
+
             let {r, c} = empty[Math.floor(Math.random() * empty.length)];
             let value = Math.random() < 0.9 ? 2 : 4;
             let id = createTileElement(value, r, c, true);
-            
+
             grid[r][c] = { id, value };
             tileElements[id] = { row: r, col: c, value };
         }
@@ -367,11 +215,11 @@
         function updateTilePosition(id, newRow, newCol) {
             const tile = document.getElementById(`tile-${id}`);
             if (!tile) return;
-            
+
             const pos = getCellPosition(newRow, newCol);
             tile.style.left = pos.x + 'px';
             tile.style.top = pos.y + 'px';
-            
+
             if (tileElements[id]) {
                 tileElements[id].row = newRow;
                 tileElements[id].col = newCol;
@@ -381,10 +229,10 @@
         function updateTileValue(id, newValue) {
             const tile = document.getElementById(`tile-${id}`);
             if (!tile) return;
-            
+
             tile.textContent = newValue;
             tile.className = `tile ${getTileClass(newValue)} tile-merged`;
-            
+
             if (tileElements[id]) {
                 tileElements[id].value = newValue;
             }
@@ -392,9 +240,7 @@
 
         function removeTileElement(id) {
             const tile = document.getElementById(`tile-${id}`);
-            if (tile) {
-                tile.remove();
-            }
+            if (tile) tile.remove();
             delete tileElements[id];
         }
 
@@ -402,59 +248,55 @@
             const el = document.createElement('div');
             el.className = 'score-add';
             el.textContent = '+' + points;
-            
+
             const pos = getCellPosition(row, col);
             el.style.left = (pos.x + CELL_SIZE/2 - 20) + 'px';
             el.style.top = (pos.y + CELL_SIZE/2 - 10) + 'px';
-            
+
             document.getElementById('grid').appendChild(el);
-            
             setTimeout(() => el.remove(), 800);
         }
 
         function move(direction) {
             if (gameOver) return false;
-            
+
             let moved = false;
             let mergedPositions = [];
             let scoreToAdd = 0;
-            
+
             const vectors = {
                 'left': { dr: 0, dc: -1 },
                 'right': { dr: 0, dc: 1 },
                 'up': { dr: -1, dc: 0 },
                 'down': { dr: 1, dc: 0 }
             };
-            
+
             const vector = vectors[direction];
-            
+
             const traverseOrder = (callback) => {
                 const rows = direction === 'down' ? [3,2,1,0] : [0,1,2,3];
                 const cols = direction === 'right' ? [3,2,1,0] : [0,1,2,3];
-                
                 for (let r of rows) {
                     for (let c of cols) {
                         callback(r, c);
                     }
                 }
             };
-            
+
             const merged = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(false));
-            
+
             traverseOrder((r, c) => {
                 const cell = grid[r][c];
                 if (!cell) return;
-                
+
                 let newR = r;
                 let newC = c;
                 let nextR = r + vector.dr;
                 let nextC = c + vector.dc;
-                
-                while (nextR >= 0 && nextR < GRID_SIZE && 
-                       nextC >= 0 && nextC < GRID_SIZE) {
-                    
+
+                while (nextR >= 0 && nextR < GRID_SIZE && nextC >= 0 && nextC < GRID_SIZE) {
                     const nextCell = grid[nextR][nextC];
-                    
+
                     if (nextCell === null) {
                         newR = nextR;
                         newC = nextC;
@@ -468,29 +310,28 @@
                         break;
                     }
                 }
-                
+
                 if (newR !== r || newC !== c) {
                     moved = true;
-                    
                     grid[r][c] = null;
-                    
+
                     const targetCell = grid[newR][newC];
-                    
+
                     if (targetCell) {
                         const newValue = cell.value + targetCell.value;
                         scoreToAdd += newValue;
-                        
+
                         updateTilePosition(cell.id, newR, newC);
-                        
+
                         setTimeout(() => {
                             removeTileElement(cell.id);
                             updateTileValue(targetCell.id, newValue);
                         }, 150);
-                        
+
                         grid[newR][newC] = { id: targetCell.id, value: newValue };
                         merged[newR][newC] = true;
                         mergedPositions.push({ row: newR, col: newC });
-                        
+
                         if (newValue === 2048 && !won) {
                             won = true;
                         }
@@ -500,27 +341,27 @@
                     }
                 }
             });
-            
+
             if (moved) {
                 score += scoreToAdd;
                 document.getElementById('score').textContent = score;
-                
+
                 if (score > best) {
                     best = score;
                     localStorage.setItem('2048-best', best);
                     document.getElementById('best').textContent = best;
                 }
-                
+
                 mergedPositions.forEach(pos => {
                     showScoreAdd(grid[pos.row][pos.col].value, pos.row, pos.col);
                 });
-                
+
                 setTimeout(() => {
                     addNewTile();
                     checkStatus();
                 }, 160);
             }
-            
+
             return moved;
         }
 
@@ -528,7 +369,6 @@
             for (let r = 0; r < GRID_SIZE; r++) {
                 for (let c = 0; c < GRID_SIZE; c++) {
                     if (grid[r][c] === null) return true;
-                    
                     const value = grid[r][c].value;
                     if (c < GRID_SIZE - 1 && grid[r][c + 1] && grid[r][c + 1].value === value) return true;
                     if (r < GRID_SIZE - 1 && grid[r + 1][c] && grid[r + 1][c].value === value) return true;
@@ -556,11 +396,10 @@
         }
 
         let touchStartX, touchStartY;
-        
+
         document.addEventListener('keydown', (e) => {
             if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
                 e.preventDefault();
-                
                 const keyMap = {
                     'ArrowLeft': 'left',
                     'ArrowRight': 'right',
@@ -578,15 +417,15 @@
 
         document.getElementById('grid-container').addEventListener('touchend', (e) => {
             if (!touchStartX || !touchStartY) return;
-            
+
             const touchEndX = e.changedTouches[0].clientX;
             const touchEndY = e.changedTouches[0].clientY;
-            
+
             const dx = touchEndX - touchStartX;
             const dy = touchEndY - touchStartY;
-            
+
             const minSwipe = 30;
-            
+
             if (Math.abs(dx) > Math.abs(dy)) {
                 if (Math.abs(dx) > minSwipe) {
                     move(dx > 0 ? 'right' : 'left');
@@ -596,7 +435,7 @@
                     move(dy > 0 ? 'down' : 'up');
                 }
             }
-            
+
             touchStartX = null;
             touchStartY = null;
         });
