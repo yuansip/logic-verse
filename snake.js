@@ -86,7 +86,7 @@ class SnakeGame {
     }
     
     togglePause() {
-        if (!this.gameInterval) return;
+        if (!this.gameInterval && !this.isPaused) return;
         
         this.isPaused = !this.isPaused;
         document.getElementById('pauseBtn').textContent = this.isPaused ? '继续' : '暂停';
@@ -113,6 +113,7 @@ class SnakeGame {
         this.gameSpeed = 150;
         this.isPaused = false;
         this.isGameOver = false;
+        this.foodEaten = false;
         this.updateUI();
     }
     
