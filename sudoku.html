@@ -8,6 +8,24 @@
     <style>
         #left-panel h1 { font-size: 2.5rem; margin-top: 20px; }
         .instructions { margin-bottom: 20px; }
+        #right-area {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .game-main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .game-side-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            justify-content: center;
+        }
         #board {
             display: inline-grid;
             grid-template-columns: repeat(9, 50px);
@@ -90,52 +108,56 @@
             </div>
         </div>
 
-        <div id="right-area">
-            <div id="header">
-                <div class="info-box">
-                    <div class="info-label">难度</div>
-                    <select id="difficulty" onchange="newGame()">
-                        <option value="easy">简单</option>
-                        <option value="medium" selected>中等</option>
-                        <option value="hard">困难</option>
-                    </select>
-                </div>
-                <div class="info-box">
-                    <div class="info-label">用时</div>
-                    <div class="info-value" id="timer">00:00</div>
-                </div>
-                <button onclick="newGame()">新游戏</button>
-                <button onclick="checkSolution()">检查</button>
-            </div>
+            <div id="right-area">
+                <div class="game-main-content">
+                    <div id="header">
+                        <div class="info-box">
+                            <div class="info-label">难度</div>
+                            <select id="difficulty" onchange="newGame()">
+                                <option value="easy">简单</option>
+                                <option value="medium" selected>中等</option>
+                                <option value="hard">困难</option>
+                            </select>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">用时</div>
+                            <div class="info-value" id="timer">00:00</div>
+                        </div>
+                        <button onclick="newGame()">新游戏</button>
+                        <button onclick="checkSolution()">检查</button>
+                    </div>
 
-            <div id="board"></div>
+                    <div id="board"></div>
+                </div>
 
-            <div id="numpad-container">
-                <div class="numpad-row">
-                    <button class="num-btn" onclick="inputNumber(1)">1</button>
-                    <button class="num-btn" onclick="inputNumber(2)">2</button>
-                    <button class="num-btn" onclick="inputNumber(3)">3</button>
-                </div>
-                <div class="numpad-row">
-                    <button class="num-btn" onclick="inputNumber(4)">4</button>
-                    <button class="num-btn" onclick="inputNumber(5)">5</button>
-                    <button class="num-btn" onclick="inputNumber(6)">6</button>
-                </div>
-                <div class="numpad-row">
-                    <button class="num-btn" onclick="inputNumber(7)">7</button>
-                    <button class="num-btn" onclick="inputNumber(8)">8</button>
-                    <button class="num-btn" onclick="inputNumber(9)">9</button>
-                </div>
-                <div class="numpad-row">
-                    <button class="num-btn clear" onclick="inputNumber(0)">清除</button>
+                <div class="game-side-controls">
+                    <div id="numpad-container">
+                        <div class="numpad-row">
+                            <button class="num-btn" onclick="inputNumber(1)">1</button>
+                            <button class="num-btn" onclick="inputNumber(2)">2</button>
+                            <button class="num-btn" onclick="inputNumber(3)">3</button>
+                        </div>
+                        <div class="numpad-row">
+                            <button class="num-btn" onclick="inputNumber(4)">4</button>
+                            <button class="num-btn" onclick="inputNumber(5)">5</button>
+                            <button class="num-btn" onclick="inputNumber(6)">6</button>
+                        </div>
+                        <div class="numpad-row">
+                            <button class="num-btn" onclick="inputNumber(7)">7</button>
+                            <button class="num-btn" onclick="inputNumber(8)">8</button>
+                            <button class="num-btn" onclick="inputNumber(9)">9</button>
+                        </div>
+                        <div class="numpad-row">
+                            <button class="num-btn clear" onclick="inputNumber(0)">清除</button>
+                        </div>
+                    </div>
+
+                    <div id="controls">
+                        <button onclick="solveHint()">提示</button>
+                        <button onclick="resetPuzzle()">重置</button>
+                    </div>
                 </div>
             </div>
-
-            <div id="controls">
-                <button onclick="solveHint()">提示</button>
-                <button onclick="resetPuzzle()">重置</button>
-            </div>
-        </div>
     </div>
 
     <div id="message">
