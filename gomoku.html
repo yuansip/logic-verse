@@ -4,13 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>五子棋 - Gomoku</title>
-    <link rel="stylesheet" href="styles.css">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+        }
+        h1 { color: #e94560; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        #game-container {
+            display: flex;
+            gap: 30px;
+            background: #0f0f23;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
         #board-wrapper {
             position: relative;
             background-color: #dcb35c;
             padding: 15px;
-            border-radius: var(--border-radius-md);
+            border-radius: 10px;
             box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3);
         }
         #side-panel {
@@ -19,11 +39,11 @@
             width: 220px;
             gap: 20px;
         }
-        .top-nav {
-            margin-bottom: 20px;
-            width: 100%;
-            display: flex;
-            justify-content: flex-start;
+        .panel-section {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #2d2d44;
         }
         #status {
             font-size: 18px;
@@ -31,10 +51,22 @@
             font-weight: bold;
             margin-bottom: 15px;
             padding: 12px;
-            background: var(--bg-dark);
-            border-radius: var(--border-radius-md);
-            color: var(--gold);
-            border: 1px solid var(--bg-light);
+            background: #0f0f23;
+            border-radius: 10px;
+            color: #ffd93d;
+            border: 1px solid #2d2d44;
+        }
+        button {
+            background: #e94560;
+            color: #fff;
+            font-weight: bold;
+            transition: all 0.3s;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        button:hover {
+            background: #ff6b6b;
+            transform: translateY(-2px);
         }
         .player-info {
             display: flex;
@@ -51,9 +83,7 @@
 <body>
     <h1>五子棋</h1>
     <div id="game-container">
-        <div class="top-nav">
-            <a href="index.html" class="back-link">← 返回主页</a>
-        </div>
+        <a href="index.html" style="position: absolute; top: 20px; left: 20px; color: #aaa; text-decoration: none; font-size: 14px; z-index: 10;">← 返回主页</a>
         <div id="board-wrapper">
             <canvas id="gomokuCanvas"></canvas>
         </div>
@@ -66,23 +96,15 @@
             <div class="panel-section">
                 <h3>设置</h3>
                 <div class="control-group">
-                    <label style="font-size:12px; color:var(--text-secondary)">对战模式</label>
-                     <select id="gameMode">
-                         <option value="pvp">人人对战 (PvP)</option>
-                         <option value="pve">人机对战 (PvE)</option>
-                     </select>
-                     <div id="ai-difficulty-group" style="display:none; margin-top: 10px;">
-                         <label style="font-size:12px; color:var(--text-secondary)">AI 难度</label>
-                         <select id="difficulty">
-                             <option value="easy">简单</option>
-                             <option value="medium" selected>中等</option>
-                             <option value="hard">困难</option>
-                         </select>
-                     </div>
-                     <button id="btn-reset-game">重新开始</button>
-                 </div>
+                    <label style="font-size:12px; color:#aaa">对战模式</label>
+                    <select id="gameMode">
+                        <option value="pvp">人人对战 (PvP)</option>
+                        <option value="pve">人机对战 (PvE)</option>
+                    </select>
+                    <button onclick="resetGame()">重新开始</button>
+                </div>
             </div>
-            <div class="panel-section" style="font-size:12px; color:var(--text-secondary); line-height:1.6">
+            <div class="panel-section" style="font-size:12px; color:#aaa; line-height:1.6">
                 <h3>规则</h3>
                 <p>在棋盘上通过落子，首先在横向、纵向或对角线方向上形成连续五颗相同颜色棋子的玩家获胜。</p>
             </div>
@@ -92,16 +114,8 @@
     <script>
         const canvas = document.getElementById('gomokuCanvas');
         const ctx = canvas.getContext('2d');
-        const modeSelect = document.getElementById('gameMode');
-        const diffSelect = document.getElementById('difficulty');
-        const diffGroup = document.getElementById('ai-difficulty-group');
         const statusEl = document.getElementById('status');
-
-        modeSelect.addEventListener('change', () => {
-            diffGroup.style.display = modeSelect.value === 'pve' ? 'block' : 'none';
-        });
-        // Initialize visibility
-        diffGroup.style.display = modeSelect.value === 'pve' ? 'block' : 'none';
+        const modeSelect = document.getElementById('gameMode');
 
         const BOARD_SIZE = 15;
         const CELL_SIZE = 35;
@@ -110,7 +124,7 @@
         canvas.height = (BOARD_SIZE - 1) * CELL_SIZE + PADDING * 2;
 
         let board = [];
-        let currentPlayer = 1;
+        let currentPlayer = 1; // 1: Black, 2: White
         let gameActive = true;
 
         function initBoard() {
@@ -119,20 +133,24 @@
 
         function drawBoard() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
+            
+            // Draw lines
             ctx.strokeStyle = '#000';
             ctx.lineWidth = 1;
             for (let i = 0; i < BOARD_SIZE; i++) {
+                // Horizontal
                 ctx.beginPath();
                 ctx.moveTo(PADDING, PADDING + i * CELL_SIZE);
                 ctx.lineTo(PADDING + (BOARD_SIZE - 1) * CELL_SIZE, PADDING + i * CELL_SIZE);
                 ctx.stroke();
+                // Vertical
                 ctx.beginPath();
                 ctx.moveTo(PADDING + i * CELL_SIZE, PADDING);
                 ctx.lineTo(PADDING + i * CELL_SIZE, PADDING + (BOARD_SIZE - 1) * CELL_SIZE);
                 ctx.stroke();
             }
 
+            // Draw pieces
             for (let r = 0; r < BOARD_SIZE; r++) {
                 for (let c = 0; c < BOARD_SIZE; c++) {
                     if (board[r][c] !== 0) {
@@ -145,7 +163,7 @@
         function drawPiece(r, c, player) {
             ctx.beginPath();
             ctx.arc(PADDING + c * CELL_SIZE, PADDING + r * CELL_SIZE, CELL_SIZE * 0.4, 0, Math.PI * 2);
-
+            
             const grad = ctx.createRadialGradient(
                 PADDING + c * CELL_SIZE - 5, PADDING + r * CELL_SIZE - 5, 2,
                 PADDING + c * CELL_SIZE, PADDING + r * CELL_SIZE, CELL_SIZE * 0.4
@@ -158,21 +176,25 @@
                 grad.addColorStop(0, '#fff');
                 grad.addColorStop(1, '#ccc');
             }
-
+            
             ctx.fillStyle = grad;
             ctx.fill();
             ctx.closePath();
         }
 
         function checkWin(r, c, player) {
-            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
-
+            const directions = [
+                [0, 1], [1, 0], [1, 1], [1, -1]
+            ];
+            
             for (let [dr, dc] of directions) {
                 let count = 1;
+                // Forward
                 let nr = r + dr, nc = c + dc;
                 while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
                     count++; nr += dr; nc += dc;
                 }
+                // Backward
                 nr = r - dr; nc = c - dc;
                 while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
                     count++; nr -= dr; nc -= dc;
@@ -182,41 +204,11 @@
             return false;
         }
 
+        // Basic AI (Minimax is too heavy for simple script, using a scoring heuristic)
         function aiMove() {
-            const difficulty = diffSelect.value;
-            let bestMove = {r: 7, c: 7};
-
-            if (difficulty === 'easy') {
-                // 简单模式：部分随机，部分基于简单评分
-                if (Math.random() < 0.3) {
-                    bestMove = getRandomMove();
-                } else {
-                    bestMove = getGreedyMove();
-                }
-            } else if (difficulty === 'medium') {
-                // 中等模式：Minimax 深度 2
-                bestMove = minimaxRoot(2, 2);
-            } else {
-                // 困难模式：Minimax 深度 4 + 更好的剪枝
-                bestMove = minimaxRoot(4, 2);
-            }
-            
-            handleMove(bestMove.r, bestMove.c);
-        }
-
-        function getRandomMove() {
-            const emptyCells = [];
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    if (board[r][c] === 0) emptyCells.push({r, c});
-                }
-            }
-            return emptyCells[Math.floor(Math.random() * emptyCells.length)];
-        }
-
-        function getGreedyMove() {
             let bestScore = -1;
             let bestMove = {r: 7, c: 7};
+
             for (let r = 0; r < BOARD_SIZE; r++) {
                 for (let c = 0; c < BOARD_SIZE; c++) {
                     if (board[r][c] === 0) {
@@ -228,156 +220,32 @@
                     }
                 }
             }
-            return bestMove;
+            handleMove(bestMove.r, bestMove.c);
         }
-
-        const SCORES = {
-            five: 100000,
-            liveFour: 10000,
-            deadFour: 1000,
-            liveThree: 1000,
-            deadThree: 100,
-            liveTwo: 10,
-            deadTwo: 1
-        };
 
         function evaluateMove(r, c) {
-            // 综合 AI(2) 和 玩家(1) 的评分
-            // 优先级：AI 连五 > 玩家连五 > AI 活四 > 玩家活四 ...
-            return getPointValue(r, c, 2) + getPointValue(r, c, 1) * 0.8;
-        }
-
-        function getPointValue(r, c, player) {
-            let totalScore = 0;
+            let score = 0;
+            // Check a few directions for both player and AI
             const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
             for (let [dr, dc] of directions) {
-                totalScore += evaluateDirection(r, c, dr, dc, player);
-            }
-            return totalScore;
-        }
-
-        function evaluateDirection(r, c, dr, dc, player) {
-            let count = 1;
-            let openEnds = 0;
-            
-            // 正向
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
-                count++; nr += dr; nc += dc;
-            }
-            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
-
-            // 反向
-            nr = r - dr; nc = c - dc;
-            while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
-                count++; nr -= dr; nc -= dc;
-            }
-            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
-
-            if (count >= 5) return SCORES.five;
-            if (count === 4) return openEnds === 2 ? SCORES.liveFour : (openEnds === 1 ? SCORES.deadFour : 0);
-            if (count === 3) return openEnds === 2 ? SCORES.liveThree : (openEnds === 1 ? SCORES.deadThree : 0);
-            if (count === 2) return openEnds === 2 ? SCORES.liveTwo : (openEnds === 1 ? SCORES.deadTwo : 0);
-            return 0;
-        }
-
-        function minimaxRoot(depth, player) {
-            let bestScore = -Infinity;
-            let bestMove = {r: 7, c: 7};
-            
-            // 仅检查已有棋子周围的空位以提高性能
-            const candidates = getCandidateMoves();
-            
-            for (let move of candidates) {
-                board[move.r][move.c] = player;
-                let score = minimax(depth - 1, -Infinity, Infinity, 3 - player);
-                board[move.r][move.c] = 0;
-                
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestMove = move;
-                }
-            }
-            return bestMove;
-        }
-
-        function minimax(depth, alpha, beta, player) {
-            if (depth === 0) {
-                // 简单评估：对局势进行快速总结
-                return evaluateBoard(player);
-            }
-
-            const candidates = getCandidateMoves();
-            if (candidates.length === 0) return 0;
-
-            if (player === 2) { // AI
-                let maxEval = -Infinity;
-                for (let move of candidates) {
-                    board[move.r][move.c] = 2;
-                    let evalScore = minimax(depth - 1, alpha, beta, 1);
-                    board[move.r][move.c] = 0;
-                    maxEval = Math.max(maxEval, evalScore);
-                    alpha = Math.max(alpha, evalScore);
-                    if (beta <= alpha) break;
-                }
-                return maxEval;
-            } else { // Player
-                let minEval = Infinity;
-                for (let move of candidates) {
-                    board[move.r][move.c] = 1;
-                    let evalScore = minimax(depth - 1, alpha, beta, 2);
-                    board[move.r][move.c] = 0;
-                    minEval = Math.min(minEval, evalScore);
-                    beta = Math.min(beta, evalScore);
-                    if (beta <= alpha) break;
-                }
-                return minEval;
-            }
-        }
-
-        function evaluateBoard(player) {
-            let score = 0;
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    if (board[r][c] === player) {
-                        score += getPointValue(r, c, player);
-                    } else if (board[r][c] === 3 - player) {
-                        score -= getPointValue(r, c, 3 - player);
-                    }
-                }
+                score += getSegmentScore(r, c, dr, dc, 2); // AI's potential
+                score += getSegmentScore(r, c, dr, dc, 1) * 0.8; // Blocking Player
             }
             return score;
         }
 
-        function getCandidateMoves() {
-            const candidates = [];
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    if (board[r][c] === 0) {
-                        // 仅考虑周围有棋子的空位
-                        if (hasNeighbor(r, c)) {
-                            candidates.push({r, c});
-                        }
-                    }
-                }
+        function getSegmentScore(r, c, dr, dc, player) {
+            let count = 0;
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
+                count++; nr += dr; nc += dc;
             }
-            // 如果棋盘全空，直接返回中心点
-            if (candidates.length === 0 && board[7][7] === 0) return [{r: 7, c: 7}];
-            return candidates;
-        }
-
-        function hasNeighbor(r, c) {
-            for (let dr = -1; dr <= 1; dr++) {
-                for (let dc = -1; dc <= 1; dc++) {
-                    let nr = r + dr, nc = c + dc;
-                    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] !== 0) {
-                        return true;
-                    }
-                }
+            nr = r - dr; nc = c - dc;
+            while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === player) {
+                count++; nr -= dr; nc -= dc;
             }
-            return false;
+            return Math.pow(10, count);
         }
-
 
         function handleMove(r, c) {
             if (!gameActive || board[r][c] !== 0) return;
@@ -424,8 +292,6 @@
 
         initBoard();
         drawBoard();
-
-        document.getElementById('btn-reset-game').addEventListener('click', resetGame);
     </script>
 </body>
 </html>

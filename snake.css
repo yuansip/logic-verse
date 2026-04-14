@@ -1,12 +1,38 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+}
+
 .game-container {
-    border-radius: var(--border-radius-lg);
+    background: #0f0f23;
+    border-radius: 20px;
     padding: 30px;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     text-align: center;
     position: relative;
     display: flex;
     gap: 30px;
     align-items: flex-start;
+}
+
+#left-panel {
+    width: 200px;
+    text-align: left;
+}
+
+#right-area {
+    flex: 1;
 }
 
 .game-info {
@@ -19,22 +45,24 @@
 }
 
 h1 {
+    color: #e94560;
     margin-bottom: 20px;
     font-size: 2.5em;
+    text-shadow: 0 5px 10px rgba(0,0,0,0.3);
 }
 
 .game-info div {
-    background: var(--bg-medium);
+    background: #1a1a2e;
     padding: 8px 15px;
-    border-radius: var(--border-radius-sm);
-    color: var(--gold);
-    border: 1px solid var(--bg-light);
+    border-radius: 8px;
+    color: #ffd93d;
+    border: 1px solid #2d2d44;
 }
 
 #gameCanvas {
-    border: 3px solid var(--accent);
-    border-radius: var(--border-radius-md);
-    background: var(--bg-dark);
+    border: 3px solid #e94560;
+    border-radius: 10px;
+    background: #0f0f23;
     display: block;
     margin: 0 auto 20px;
 }
@@ -46,7 +74,59 @@ h1 {
     gap: 10px;
 }
 
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    background: #e94560;
+    color: white;
+}
+
 button:hover:not(:disabled) {
-    background: var(--accent-hover);
+    background: #ff6b6b;
     transform: translateY(-2px);
+}
+
+button:disabled {
+    background: #4a4a6a;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.instructions {
+    color: #aaa;
+    font-size: 0.9em;
+    line-height: 1.8;
+    background: #1a1a2e;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #2d2d44;
+}
+
+.instructions h3 {
+    color: #e94560;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.instructions ul {
+    list-style: none;
+    padding: 0;
+}
+
+.instructions li {
+    margin: 10px 0;
+    padding-left: 20px;
+    position: relative;
+}
+
+.instructions li:before {
+    content: "•";
+    color: #4ecca3;
+    position: absolute;
+    left: 0;
 }
